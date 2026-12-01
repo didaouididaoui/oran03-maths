@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import json
@@ -10,7 +11,6 @@ import tempfile
 import subprocess
 import base64
 import urllib.parse
-import textwrap
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 
@@ -67,6 +67,12 @@ ORAN_03_SCHOOLS = [
 # ==============================================================================
 # 🛠️ دوال مساعدة موحدة (بدون تكرار)
 # ==============================================================================
+def render_html(html_str):
+    """تنظف المسافات البادئة والأسطر الفارغة حتى لا تتحول وسوم HTML إلى كود نصي."""
+    clean_lines = [line.strip() for line in str(html_str).splitlines() if line.strip()]
+    st.markdown("\n".join(clean_lines), unsafe_allow_html=True)
+
+
 def convert_html_to_pdf(html_content):
     import shutil
     possible_paths = [
@@ -117,7 +123,6 @@ def convert_html_to_pdf(html_content):
 
 
 def find_school_entry(target_name, cloud_data, require_memo08=False):
-    """دالة موحدة للبحث عن بيانات الثانوية في السحابة."""
     if not cloud_data or not isinstance(cloud_data, dict):
         return None, None
     for k, v in cloud_data.items():
@@ -154,25 +159,25 @@ def find_school_seminars(target_name, seminars_by_school):
 # ==============================================================================
 # 🏛️ الترويسة الوزارية الرسمية
 # ==============================================================================
-st.markdown(textwrap.dedent("""
+render_html("""
 <div style="border: 2px solid #1e3a8a; background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%); border-radius: 10px; padding: 18px 25px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.08);">
-    <div style="text-align: center; margin-bottom: 8px;">
-        <h3 style="margin: 0; font-size: 1.35em; color: #1e3a8a; font-weight: 900;">الجمهورية الجزائرية الديمقراطية الشعبية</h3>
-        <h4 style="margin: 4px 0 0 0; font-size: 1.15em; color: #1e40af; font-weight: 800;">وزارة التربية الوطنية</h4>
-    </div>
-    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1.5px dashed #93c5fd; padding-top: 12px; margin-top: 8px; font-weight: 800; font-size: 0.98em; color: #1e3a8a;">
-        <div style="text-align: right; line-height: 1.8;">
-            <div>المفتشية العامة للتربية الوطنية</div>
-            <div>مفتش التعليم الثانوي تخصص الرياضيات</div>
-            <div style="color: #047857; font-size: 1.1em;">المفتش: علي عبد الصادوق</div>
-        </div>
-        <div style="text-align: left; line-height: 1.8;">
-            <div style="font-size: 1.1em; color: #1e3a8a;">المقاطعة التفتيشية رقم 03 لولاية وهران</div>
-            <div style="color: #475569;">الموسم الدراسي: 2026 / 2027</div>
-        </div>
-    </div>
+<div style="text-align: center; margin-bottom: 8px;">
+<h3 style="margin: 0; font-size: 1.35em; color: #1e3a8a; font-weight: 900;">الجمهورية الجزائرية الديمقراطية الشعبية</h3>
+<h4 style="margin: 4px 0 0 0; font-size: 1.15em; color: #1e40af; font-weight: 800;">وزارة التربية الوطنية</h4>
 </div>
-"""), unsafe_allow_html=True)
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 1.5px dashed #93c5fd; padding-top: 12px; margin-top: 8px; font-weight: 800; font-size: 0.98em; color: #1e3a8a;">
+<div style="text-align: right; line-height: 1.8;">
+<div>المفتشية العامة للتربية الوطنية</div>
+<div>مفتش التعليم الثانوي تخصص الرياضيات</div>
+<div style="color: #047857; font-size: 1.1em;">المفتش: علي عبد الصادوق</div>
+</div>
+<div style="text-align: left; line-height: 1.8;">
+<div style="font-size: 1.1em; color: #1e3a8a;">المقاطعة التفتيشية رقم 03 لولاية وهران</div>
+<div style="color: #475569;">الموسم الدراسي: 2026 / 2027</div>
+</div>
+</div>
+</div>
+""")
 
 # ==============================================================================
 # 📢 لوحة تحكم السيد المفتش في الآجال والتوجيهات الرسمية للمنسقين
@@ -396,11 +401,11 @@ received_sem_schools = sorted(
 
 # إشعار الوصول الشامل للسيد المفتش
 if incoming_inbox:
-    st.markdown(textwrap.dedent(f"""
+    render_html(f"""
     <div style="background: rgba(34, 197, 94, 0.1); border: 1.5px solid #22c55e; border-right: 6px solid #16a34a; border-radius: 8px; padding: 12px 18px; margin-bottom: 10px;">
         <b>🔔 إشعار الاستلام السحابي:</b> وصلت بيانات وتقارير من <b>({len(active_schools_set)}) ثانوية</b> بإجمالي <b>({len(incoming_inbox)}) إرسالية</b> (تقارير تشخيصية، فصول، متابعة برنامج، مواضيع امتحانات، أو ندوات داخلية) 🟢
     </div>
-    """), unsafe_allow_html=True)
+    """)
 
     with st.expander(f"📬 عرض سجل الإشعارات والإرساليات الواردة ({len(incoming_inbox)} إرسالية) وتأكيد الاستلام للمنسقين", expanded=False):
         df_inbox = pd.DataFrame([{k: val for k, val in item.items() if k != "key"} for item in incoming_inbox])
@@ -428,17 +433,17 @@ if incoming_inbox:
                 st.success(f"✅ تم إرسال إشعار تأكيد الاستلام بنجاح إلى ({ack_ok}) ثانوية! سيظهر فوراً في فضاءات المنسقين.")
                 st.rerun()
 else:
-    st.markdown(textwrap.dedent("""
+    render_html("""
     <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid #93c5fd; border-right: 6px solid #2563eb; border-radius: 8px; padding: 10px 16px; margin-bottom: 15px;">
         ℹ️ <b>حالة الاتصال:</b> السحابة جاهزة ومتصلة. في انتظار إرسال المنسقين لتقارير مؤسساتهم أو ندواتهم (جميع الثانويات الـ 26 في وضع الانتظار).
     </div>
-    """), unsafe_allow_html=True)
+    """)
 
 # 🚨 تنبيهات الندوات الداخلية (قبل بيوم + اليوم) في جدول منظم بكامل التفاصيل
 urgent_rows = []
 if urgent_seminars:
     tomorrow_date_str = (algeria_today + timedelta(days=1)).strftime("%Y-%m-%d")
-    st.markdown(textwrap.dedent(f"""
+    render_html(f"""
     <div style="background: linear-gradient(90deg, #fef2f2, #fffbeb); border: 2px solid #dc2626; border-radius: 10px; padding: 12px 18px; margin-bottom: 10px;">
         <div style="color:#b91c1c; font-size:1.12em; font-weight:900;">
             🔔 تنبيه الندوات الداخلية للسيد المفتش (قبل بيوم واليوم):
@@ -446,7 +451,7 @@ if urgent_seminars:
             و <span style="color:#d97706;">{len(tomorrow_seminars)}</span> ندوة غداً ({tomorrow_date_str})!
         </div>
     </div>
-    """), unsafe_allow_html=True)
+    """)
 
     for us in sorted(urgent_seminars, key=lambda x: (x["diff_days"], str(x.get("time", "")))):
         when_lbl = "🔴 اليوم" if us["diff_days"] == 0 else "🟠 غداً (تنبيه قبل بيوم)"
@@ -588,21 +593,21 @@ with tab_remediation_gov:
             st.info("لم تسجل أي مؤسسة تنفيذ المعالجة بعد.")
         else:
             for es in executed_schools:
-                st.markdown(textwrap.dedent(f"""
+                render_html(f"""
                 <div style="background:#f0fdf4; border:1px solid #86efac; border-right:6px solid #16a34a; border-radius:8px; padding:10px 15px; margin-bottom:8px;">
                     <b style="color:#15803d; font-size:1.05em;">🏫 {es['name']} ({es['zone']})</b> — المنسق: {es['coordinator']}
                 </div>
-                """), unsafe_allow_html=True)
+                """)
 
     with col_pend:
         st.markdown(f"##### 🔴 مؤسسات لم تُعالج بعد ({len(pending_schools)} ثانوية):")
         for ps in pending_schools:
-            st.markdown(textwrap.dedent(f"""
+            render_html(f"""
             <div style="background:#fef2f2; border:1px solid #fecaca; border-right:5px solid #dc2626; border-radius:8px; padding:8px 12px; margin-bottom:6px;">
                 <b style="color:#991b1b;">🏫 {ps['name']}</b> <small style="color:gray;">({ps['zone']})</small><br>
                 <small style="color:#b91c1c;">⚠️ {ps['reason']}</small>
             </div>
-            """), unsafe_allow_html=True)
+            """)
 
 # ------------------------------------------------------------------------------
 # 3. 🔍 رادار بؤر التعثر والفجوات الولائية (المذكرة 08) + خيارات التحميل
@@ -679,12 +684,11 @@ with tab_gaps_radar:
             bg = "#fef2f2" if pct_val >= 70 else ("#fffbeb" if pct_val >= 50 else "#f0fdf4")
             tc = "#dc2626" if pct_val >= 70 else ("#d97706" if pct_val >= 50 else "#16a34a")
             bc = "#fca5a5" if pct_val >= 70 else ("#fcd34d" if pct_val >= 50 else "#86efac")
-            st.markdown(
+            render_html(
                 f"<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 12px;margin-bottom:6px;background:{bg};border:1px solid {bc};border-radius:6px;'>"
                 f"<span style='color:#334155;font-weight:700;font-size:0.88em;'>• {subject_title}</span>"
                 f"<span style='color:{tc};font-weight:900;font-size:1.0em;direction:ltr;'>{pct_val:.1f}%</span>"
-                "</div>",
-                unsafe_allow_html=True,
+                "</div>"
             )
 
         st.markdown("##### 📌 خريطة بؤر التعثر المجمعة لمقاطعة وهران 03 (مفصلة حسب كل الشعب):")
@@ -692,48 +696,48 @@ with tab_gaps_radar:
 
         with c1:
             with st.container(border=True):
-                st.markdown("<div style='text-align:center;margin-bottom:10px;'><span style='background:#eff6ff;color:#1d4ed8;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>📘 1AS — السنة الأولى ثانوي</span></div>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#1e3a8a;font-size:0.92em;'>🔬 1. جذع مشترك علوم وتكنولوجيا:</b>", unsafe_allow_html=True)
+                render_html("<div style='text-align:center;margin-bottom:10px;'><span style='background:#eff6ff;color:#1d4ed8;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>📘 1AS — السنة الأولى ثانوي</span></div>")
+                render_html("<b style='color:#1e3a8a;font-size:0.92em;'>🔬 1. جذع مشترك علوم وتكنولوجيا:</b>")
                 draw_radar_row("الحساب والكسور والجذور", m_1_arith)
                 draw_radar_row("الهندسة والحساب الشعاعي", m_1_geom)
                 draw_radar_row("المعادلات والمتراجحات والحصر", m_1_eq)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#047857;font-size:0.92em;'>📖 2. جذع مشترك آداب:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#047857;font-size:0.92em;'>📖 2. جذع مشترك آداب:</b>")
                 draw_radar_row("الحساب والقاسم المشترك والنسب", m_1_lit_ar)
                 draw_radar_row("العبارات الجبرية والمعادلات", m_1_lit_eq)
 
         with c2:
             with st.container(border=True):
-                st.markdown("<div style='text-align:center;margin-bottom:10px;'><span style='background:#fffbeb;color:#b45309;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>📙 2AS — السنة الثانية ثانوي</span></div>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#9a3412;font-size:0.92em;'>📐 1. رياضيات + تقني رياضي:</b>", unsafe_allow_html=True)
+                render_html("<div style='text-align:center;margin-bottom:10px;'><span style='background:#fffbeb;color:#b45309;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>📙 2AS — السنة الثانية ثانوي</span></div>")
+                render_html("<b style='color:#9a3412;font-size:0.92em;'>📐 1. رياضيات + تقني رياضي:</b>")
                 draw_radar_row("الدوران والزوايا الموجهة والمثلثات", m_2_rot)
                 draw_radar_row("كثيرات الحدود والاشتقاق الأولي", m_2_tech)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#1e3a8a;font-size:0.92em;'>🔬 2. علوم تجريبية:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#1e3a8a;font-size:0.92em;'>🔬 2. علوم تجريبية:</b>")
                 draw_radar_row("عموميات على الدوال وتفكيكها", m_2_func)
                 draw_radar_row("النسب المثلثية والحساب الشعاعي", m_2_sci_trig)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#0284c7;font-size:0.92em;'>📊 3. تسيير واقتصاد:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#0284c7;font-size:0.92em;'>📊 3. تسيير واقتصاد:</b>")
                 draw_radar_row("النسب المئوية والمؤشرات والإحصاء", m_2_ges_pct)
                 draw_radar_row("حل معادلات من الدرجة الثانية", m_2_ges_eq)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#7c3aed;font-size:0.92em;'>📝 4. آداب وفلسفة + لغات أجنبية:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#7c3aed;font-size:0.92em;'>📝 4. آداب وفلسفة + لغات أجنبية:</b>")
                 draw_radar_row("الحساب الجبري والمعامل الضارب", m_2_lit_alg)
                 draw_radar_row("القراءة البيانية ومفهوم الدالة", m_2_lit_fn)
 
         with c3:
             with st.container(border=True):
-                st.markdown("<div style='text-align:center;margin-bottom:10px;'><span style='background:#f0fdf4;color:#047857;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>🎓 3AS — السنة الثالثة ثانوي (البكالوريا)</span></div>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#065f46;font-size:0.92em;'>🏆 1. رياضيات + تقني رياضي + علوم:</b>", unsafe_allow_html=True)
+                render_html("<div style='text-align:center;margin-bottom:10px;'><span style='background:#f0fdf4;color:#047857;padding:4px 14px;border-radius:15px;font-weight:800;font-size:0.95em;'>🎓 3AS — السنة الثالثة ثانوي (البكالوريا)</span></div>")
+                render_html("<b style='color:#065f46;font-size:0.92em;'>🏆 1. رياضيات + تقني رياضي + علوم:</b>")
                 draw_radar_row("الاشتقاقية، التفسير الهندسي والمماس", m_3_der)
                 draw_radar_row("المتتاليات العددية (الحد العام والتراجع)", m_3_seq)
                 draw_radar_row("حساب النهايات وحالات عدم التعيين", m_3_lim)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#0284c7;font-size:0.92em;'>💼 2. تسيير واقتصاد:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#0284c7;font-size:0.92em;'>💼 2. تسيير واقتصاد:</b>")
                 draw_radar_row("المتتاليات الحسابية والهندسية", m_3_ges_seq)
                 draw_radar_row("نهايات دوال كثيرات الحدود والناطقة", m_3_ges_lim)
-                st.markdown("<hr style='margin:8px 0;'>", unsafe_allow_html=True)
-                st.markdown("<b style='color:#9333ea;font-size:0.92em;'>📚 3. آداب وفلسفة + لغات أجنبية:</b>", unsafe_allow_html=True)
+                render_html("<hr style='margin:8px 0;'>")
+                render_html("<b style='color:#9333ea;font-size:0.92em;'>📚 3. آداب وفلسفة + لغات أجنبية:</b>")
                 draw_radar_row("المتتاليات وتوليد الحدود بدلالة n", m_3_lit_seq)
                 draw_radar_row("قراءة جدول التغيرات والمنحنى البياني", m_3_lit_tab)
 
@@ -963,7 +967,7 @@ with tab_report:
         s_year = school_data.get("school_year", "2026 / 2027")
 
         st.write("---")
-        st.markdown(textwrap.dedent(f"""
+        render_html(f"""
         <div style="background: linear-gradient(90deg, #1e3a8a, #047857); color: white; padding: 12px 20px; border-radius: 8px; margin-bottom: 15px;">
             <div style="font-size: 1.15em; font-weight: bold;">🏛️ التقرير الرسمي المعتمد لثانوية: {sc_name}</div>
             <div style="font-size: 0.9em; color: #cbd5e1; margin-top: 4px;">
@@ -973,7 +977,7 @@ with tab_report:
                 ⏰ <b>تاريخ الاستلام:</b> {school_data.get('sent_at', school_data.get('last_updated', '—'))}
             </div>
         </div>
-        """), unsafe_allow_html=True)
+        """)
 
         tab_view_diag, tab_view_terms = st.tabs([
             "📑 1. تقرير التقويم التشخيصي وبؤر التعثر (المذكرة 08)",
@@ -1020,31 +1024,31 @@ with tab_report:
                 st.markdown("##### 🔍 خريطة بؤر التعثر المرصودة بالمؤسسة:")
                 g1, g2, g3 = st.columns(3)
                 with g1:
-                    st.markdown(textwrap.dedent(f"""
+                    render_html(f"""
                     <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; margin-bottom:8px;">
                         <b style="color:#991b1b;">📘 السنة الأولى ثانوي (1AS):</b><br>
                         • الحساب وقوى 10: <b>{g_arith}%</b><br>
                         • الهندسة والشعاعي: <b>{g_geom}%</b><br>
                         • المعادلات والحصر: <b>{g_eq}%</b>
                     </div>
-                    """), unsafe_allow_html=True)
+                    """)
                 with g2:
-                    st.markdown(textwrap.dedent(f"""
+                    render_html(f"""
                     <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 14px; margin-bottom:8px;">
                         <b style="color:#92400e;">📙 السنة الثانية ثانوي (2AS):</b><br>
                         • الدوران والمثلثات: <b>{g_rot}%</b><br>
                         • الدوال وتفكيكها: <b>{g_func}%</b>
                     </div>
-                    """), unsafe_allow_html=True)
+                    """)
                 with g3:
-                    st.markdown(textwrap.dedent(f"""
+                    render_html(f"""
                     <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:8px;">
                         <b style="color:#166534;">🎓 السنة الثالثة ثانوي (3AS):</b><br>
                         • الاشتقاقية والمماس: <b>{g_der}%</b><br>
                         • المتتاليات العددية: <b>{g_seq}%</b><br>
                         • النهايات: <b>{g_lim}%</b>
                     </div>
-                    """), unsafe_allow_html=True)
+                    """)
 
             qual = school_data.get("qualitative", {})
             if qual:
@@ -1052,7 +1056,7 @@ with tab_report:
                 st.markdown("##### 🩺 التقرير النوعي: آليات التدخل، حوكمة التنسيق، ومقترحات الفريق التربوي:")
                 col_q_v1, col_q_v2 = st.columns(2)
                 with col_q_v1:
-                    st.markdown(textwrap.dedent(f"""
+                    render_html(f"""
                     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:10px;">
                         <b style="color:#1e3a8a;">1) آليات المعالجة البيداغوجية المعتمدة:</b><br>
                         • حصص دعم مدمجة (15 د الأولى): <b>{'نعم ✅' if qual.get('m_15min') else 'لا ❌'}</b><br>
@@ -1060,9 +1064,9 @@ with tab_report:
                         • تفويج وأنشطة التعلم بالأقران: <b>{'نعم ✅' if qual.get('m_group') else 'لا ❌'}</b><br>
                         • مستوى تجاوب واستجابة التلاميذ: <b style="color:#047857;">{qual.get('response_level', 'متوسطة')}</b>
                     </div>
-                    """), unsafe_allow_html=True)
+                    """)
                 with col_q_v2:
-                    st.markdown(textwrap.dedent(f"""
+                    render_html(f"""
                     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:10px;">
                         <b style="color:#1e3a8a;">2) حوكمة التنسيق الداخلي ومرافقة الجدد:</b><br>
                         • عدد الأساتذة الجدد / المستخلفين: <b>{qual.get('new_teachers', 0)} أساتذة</b><br>
@@ -1070,7 +1074,7 @@ with tab_report:
                         • عقد اجتماع تنسيقي داخلي: <b>{'نعم ✅' if qual.get('g_meeting') else 'لا ❌'}</b><br>
                         • برمجة زيارة بيداغوجية داخلية: <b>{'نعم ✅' if qual.get('g_visit') else 'لا ❌'}</b>
                     </div>
-                    """), unsafe_allow_html=True)
+                    """)
 
                 col_obs_v1, col_obs_v2 = st.columns(2)
                 with col_obs_v1:
@@ -1526,12 +1530,13 @@ with tab_memo_2511:
 
             c_min = sc_obj.get("council_minutes", {})
             if c_min:
-                st.markdown(textwrap.dedent(f"""
+                summary_html = str(c_min.get("summary", "—")).replace("\n", "<br>")
+                render_html(f"""
                 <div style="background:#f8fafc; border:1px solid #cbd5e1; border-right:5px solid #1e3a8a; border-radius:8px; padding:12px 16px; margin-bottom:12px;">
                     <b style="color:#1e3a8a;">📅 مخرجات سجل التنسيق — تاريخ الانعقاد: {c_min.get('meeting_date', '—')} (الحضور: {c_min.get('attendees_count', '—')} أساتذة)</b><br>
-                    <div style="margin-top:6px; white-space:pre-line; color:#334155;">{c_min.get('summary', '—')}</div>
+                    <div style="margin-top:6px; color:#334155;">{summary_html}</div>
                 </div>
-                """), unsafe_allow_html=True)
+                """)
 
             ex_idx = sc_obj.get("exams_submitted_index", {})
             if ex_idx:
